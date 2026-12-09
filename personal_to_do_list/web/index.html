@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlossomHeart — Personal To-Do &amp; Creative Studio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-heart.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="rose-blush">
+  <!-- Ambient Floating Hearts Layer -->
+  <div id="floating-hearts" class="floating-hearts" aria-hidden="true"></div>
+  <!-- Confetti Burst Container -->
+  <div id="heart-burst-layer" class="heart-burst-layer" aria-hidden="true"></div>
+
+  <!-- AUTHENTICATION GATEWAY -->
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <img src="assets/logo-heart.svg" alt="BlossomHeart Logo" class="auth-logo" />
+        <h1>BlossomHeart</h1>
+        <p class="auth-subtitle">Your pleasant pink Personal To-Do List &amp; Creative Studio backed by <strong>Java JDBC + MySQL</strong></p>
+        <div class="db-pill" id="auth-db-pill">
+          <span class="dot"></span> Connecting to MySQL...
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button class="auth-tab" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>
+          <span>Username</span>
+          <input type="text" id="login-username" placeholder="e.g. blossom" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">♥ Sign In to My Dashboard</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>
+          <span>Username</span>
+          <input type="text" id="reg-username" placeholder="Choose a unique username" required />
+        </label>
+        <label>
+          <span>Display Name</span>
+          <input type="text" id="reg-display" placeholder="How should we greet you?" required />
+        </label>
+        <label>
+          <span>Password (min 4 chars)</span>
+          <input type="password" id="reg-password" minlength="4" placeholder="Create a sweet password" required />
+        </label>
+        <div class="avatar-picker-label">Pick Your Identification Avatar</div>
+        <div class="avatar-picker" id="reg-avatar-picker">
+          <button type="button" class="avatar-option selected" data-avatar="heart-bunny">
+            <img src="assets/avatar-heart-bunny.svg" alt="Heart Bunny" />
+          </button>
+          <button type="button" class="avatar-option" data-avatar="blossom-cat">
+            <img src="assets/avatar-blossom-cat.svg" alt="Blossom Cat" />
+          </button>
+          <button type="button" class="avatar-option" data-avatar="sparkle-star">
+            <img src="assets/avatar-sparkle-star.svg" alt="Sparkle Star" />
+          </button>
+          <button type="button" class="avatar-option" data-avatar="sweet-rose">
+            <img src="assets/avatar-sweet-rose.svg" alt="Sweet Rose" />
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">♥ Create My Pink Workspace</button>
+      </form>
+
+      <div class="auth-divider"><span>or explore immediately</span></div>
+      <button type="button" id="demo-login-btn" class="btn btn-soft btn-full">
+        ✨ Try Demo Account (<code>blossom</code> / <code>sweet123</code>)
+      </button>
+      <p id="auth-error" class="auth-error hidden"></p>
+    </div>
+  </main>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR NAVIGATION WITH SMALL IDENTIFICATION IMAGES -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="assets/logo-heart.svg" alt="Logo" class="brand-img" />
+        <div>
+          <div class="brand-title">BlossomHeart</div>
+          <div class="brand-sub">JDBC + MySQL</div>
+        </div>
+      </div>
+
+      <div class="sidebar-user-card" id="sidebar-user-card">
+        <img id="sidebar-avatar" src="assets/avatar-heart-bunny.svg" alt="User Avatar" class="user-mini-img" />
+        <div class="user-meta">
+          <div id="sidebar-display-name" class="user-name">Blossom</div>
+          <div id="sidebar-username" class="user-handle">@blossom</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard Options">
+        <button class="nav-item active" data-view="overview">
+          <img src="assets/nav-overview.svg" alt="Overview icon" class="nav-id-img" />
+          <span class="nav-label">Overview</span>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <img src="assets/nav-tasks.svg" alt="Tasks icon" class="nav-id-img" />
+          <span class="nav-label">My Tasks</span>
+          <span class="nav-badge" id="badge-tasks">0</span>
+        </button>
+        <button class="nav-item" data-view="priority">
+          <img src="assets/nav-priority.svg" alt="Priority icon" class="nav-id-img" />
+          <span class="nav-label">Priority Board</span>
+          <span class="nav-badge badge-urgent" id="badge-high">0</span>
+        </button>
+        <button class="nav-item" data-view="creative">
+          <img src="assets/nav-creative.svg" alt="Creative Studio icon" class="nav-id-img" />
+          <span class="nav-label">Creative Vault</span>
+          <span class="nav-badge" id="badge-vault">0</span>
+        </button>
+        <button class="nav-item" data-view="focus">
+          <img src="assets/nav-focus.svg" alt="Focus Timer icon" class="nav-id-img" />
+          <span class="nav-label">Focus Timer</span>
+        </button>
+        <button class="nav-item" data-view="undo">
+          <img src="assets/nav-undo.svg" alt="Undo History icon" class="nav-id-img" />
+          <span class="nav-label">Undo History</span>
+          <span class="nav-badge" id="badge-undo">0</span>
+        </button>
+        <button class="nav-item" data-view="profile">
+          <img src="assets/nav-profile.svg" alt="Profile icon" class="nav-id-img" />
+          <span class="nav-label">Profile &amp; Theme</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="btn btn-outline btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" title="Menu">☰</button>
+          <div>
+            <h2 id="view-title">Sweet Overview</h2>
+            <p id="view-subtitle" class="topbar-sub">Everything synced live to MySQL</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="mysql-status-badge" title="Connected to MySQL via JDBC">
+            <span class="pulse-dot"></span> MySQL Live
+          </span>
+          <button id="toggle-hearts-btn" class="btn btn-soft" title="Toggle Floating Hearts">💗 Hearts On</button>
+          <button id="quick-undo-btn" class="btn btn-soft" title="Undo Last Action (Ctrl+Z)">↩ Undo Last</button>
+          <button id="open-new-task-btn" class="btn btn-primary">+ New Heart Task</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-section active">
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <div class="welcome-kicker">Today's Affirmation ♥</div>
+            <h3 id="overview-greeting">Hello, Blossom Rose!</h3>
+            <p id="overview-affirmation" class="affirmation-quote">"Every tiny step blooms into something lovely."</p>
+          </div>
+          <div class="heart-goal-card">
+            <div class="heart-meter-wrap">
+              <div class="heart-meter-fill" id="goal-meter-fill"></div>
+              <span class="heart-meter-label" id="goal-meter-text">0 / 5</span>
+            </div>
+            <div class="goal-caption">Daily Heart Goal</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <img src="assets/nav-tasks.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-total">0</div>
+              <div class="stat-lbl">Total Tasks</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="assets/logo-heart.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-completed">0</div>
+              <div class="stat-lbl">Completed</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="assets/nav-priority.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-high">0</div>
+              <div class="stat-lbl">High Priority Open</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="assets/nav-creative.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-vault">0</div>
+              <div class="stat-lbl">Saved Notes &amp; Art</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="assets/nav-focus.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-focus">0m</div>
+              <div class="stat-lbl">Focus Minutes</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <img src="assets/nav-undo.svg" alt="" class="stat-img" />
+            <div>
+              <div class="stat-val" id="stat-undo">0</div>
+              <div class="stat-lbl">Undoable Actions</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel category-showcase-panel">
+          <div class="panel-header">
+            <h4>🌸 Task Categories</h4>
+            <span class="muted">Click any category image to filter your tasks</span>
+          </div>
+          <div id="overview-categories" class="category-showcase-grid"></div>
+        </div>
+
+        <div class="overview-columns">
+          <div class="panel">
+            <div class="panel-header">
+              <h4>♥ Priority Spotlight</h4>
+              <button class="btn-link" data-jump="tasks">See all tasks →</button>
+            </div>
+            <div id="overview-spotlight" class="card-stack"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h4>🎨 Recent Creative Vault</h4>
+              <button class="btn-link" data-jump="creative">Open studio →</button>
+            </div>
+            <div id="overview-vault-preview" class="mini-vault-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MY TASKS -->
+      <section id="view-tasks" class="view-section">
+        <form id="quick-task-form" class="quick-add-bar">
+          <input type="text" id="quick-title" placeholder="♥ Add a sweet task quickly..." required />
+          <select id="quick-priority">
+            <option value="HIGH">❤️ High Priority</option>
+            <option value="MEDIUM" selected>💗 Medium Priority</option>
+            <option value="LOW">🩷 Low Priority</option>
+          </select>
+          <select id="quick-category">
+            <option value="Personal">Personal</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Self-Care">Self-Care</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Creative">Creative</option>
+          </select>
+          <input type="date" id="quick-due" />
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+
+        <div class="filter-bar">
+          <input type="search" id="task-search" placeholder="Search tasks by title or note..." />
+          <select id="filter-priority">
+            <option value="ALL">All Priorities</option>
+            <option value="HIGH">High Priority</option>
+            <option value="MEDIUM">Medium Priority</option>
+            <option value="LOW">Low Priority</option>
+          </select>
+          <select id="filter-status">
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+          <select id="filter-category">
+            <option value="ALL">All Categories</option>
+            <option value="Personal">Personal</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Self-Care">Self-Care</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Creative">Creative</option>
+          </select>
+        </div>
+
+        <div id="tasks-category-strip" class="category-chip-strip"></div>
+
+        <div id="tasks-list" class="task-list"></div>
+      </section>
+
+      <!-- VIEW 3: PRIORITY HEART BOARD -->
+      <section id="view-priority" class="view-section">
+        <div class="priority-board">
+          <div class="priority-col col-high">
+            <div class="col-head">
+              <span>❤️ High Priority</span>
+              <span class="col-sub">Urgent Love</span>
+            </div>
+            <div id="board-high" class="col-cards"></div>
+          </div>
+          <div class="priority-col col-medium">
+            <div class="col-head">
+              <span>💗 Medium Priority</span>
+              <span class="col-sub">Sweet Focus</span>
+            </div>
+            <div id="board-medium" class="col-cards"></div>
+          </div>
+          <div class="priority-col col-low">
+            <div class="col-head">
+              <span>🩷 Low Priority</span>
+              <span class="col-sub">Gentle Pace</span>
+            </div>
+            <div id="board-low" class="col-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CREATIVE VAULT (TEXTS, IMAGES, DRAWINGS) -->
+      <section id="view-creative" class="view-section">
+        <div class="panel studio-panel">
+          <div class="studio-tabs">
+            <button class="studio-tab active" data-studio-tab="text">📝 Save Text Note</button>
+            <button class="studio-tab" data-studio-tab="image">🖼️ Save Image</button>
+            <button class="studio-tab" data-studio-tab="draw">🎨 Drawing Canvas</button>
+          </div>
+
+          <!-- TAB A: TEXT NOTE -->
+          <form id="text-vault-form" class="studio-pane active">
+            <div class="form-row">
+              <label class="grow">
+                <span>Note Title</span>
+                <input type="text" id="vault-text-title" placeholder="e.g. Gratitude Journal or Study Summary" required />
+              </label>
+              <label>
+                <span>Attach to Task (Optional)</span>
+                <select id="vault-text-task" class="task-link-select"></select>
+              </label>
+              <label>
+                <span>Card Tint</span>
+                <select id="vault-text-color">
+                  <option value="#ffe4ec">Blush Pink</option>
+                  <option value="#fff0d9">Peach Cream</option>
+                  <option value="#f3e8ff">Lavender Mist</option>
+                  <option value="#e6f9f0">Mint Pearl</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Your Text / Note</span>
+              <textarea id="vault-text-content" rows="4" placeholder="Write thoughts, checklists, quotes, or reminders..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">♥ Save Text Note to MySQL</button>
+          </form>
+
+          <!-- TAB B: IMAGE UPLOAD -->
+          <form id="image-vault-form" class="studio-pane">
+            <div class="form-row">
+              <label class="grow">
+                <span>Image Title</span>
+                <input type="text" id="vault-img-title" placeholder="e.g. Moodboard Inspiration or Handwritten Notes" required />
+              </label>
+              <label>
+                <span>Attach to Task (Optional)</span>
+                <select id="vault-img-task" class="task-link-select"></select>
+              </label>
+            </div>
+            <div class="drop-zone" id="img-drop-zone">
+              <input type="file" id="vault-img-file" accept="image/*" hidden />
+              <div id="img-drop-prompt">
+                <div class="drop-icon">🌸</div>
+                <p><strong>Click to choose an image</strong> or drag &amp; drop PNG / JPG / GIF / WEBP here</p>
+              </div>
+              <img id="vault-img-preview" class="upload-preview hidden" alt="Upload preview" />
+            </div>
+            <label>
+              <span>Caption / Notes (Optional)</span>
+              <input type="text" id="vault-img-caption" placeholder="Add a short description for this image..." />
+            </label>
+            <button type="submit" class="btn btn-primary">♥ Save Image to MySQL</button>
+          </form>
+
+          <!-- TAB C: DRAWING STUDIO -->
+          <div id="draw-vault-pane" class="studio-pane">
+            <div class="form-row">
+              <label class="grow">
+                <span>Drawing Title</span>
+                <input type="text" id="vault-draw-title" placeholder="e.g. Heart Doodle or Mind Map" value="My Pink Sketch" />
+              </label>
+              <label>
+                <span>Attach to Task (Optional)</span>
+                <select id="vault-draw-task" class="task-link-select"></select>
+              </label>
+            </div>
+
+            <div class="draw-toolbar">
+              <div class="tool-group">
+                <button type="button" class="tool-btn active" data-draw-tool="pen">✏️ Pen</button>
+                <button type="button" class="tool-btn" data-draw-tool="heart">💗 Heart Stamp</button>
+                <button type="button" class="tool-btn" data-draw-tool="eraser">🧽 Eraser</button>
+              </div>
+              <div class="tool-group">
+                <span class="tool-lbl">Size:</span>
+                <input type="range" id="draw-size" min="2" max="28" value="6" />
+              </div>
+              <div class="tool-group swatches" id="draw-swatches">
+                <button type="button" class="swatch active" data-color="#e84a7f" style="background:#e84a7f"></button>
+                <button type="button" class="swatch" data-color="#ff85b3" style="background:#ff85b3"></button>
+                <button type="button" class="swatch" data-color="#9d4edd" style="background:#9d4edd"></button>
+                <button type="button" class="swatch" data-color="#ff9f1c" style="background:#ff9f1c"></button>
+                <button type="button" class="swatch" data-color="#2ec4b6" style="background:#2ec4b6"></button>
+                <button type="button" class="swatch" data-color="#4a2235" style="background:#4a2235"></button>
+                <input type="color" id="draw-custom-color" value="#e84a7f" title="Custom Color" />
+              </div>
+              <div class="tool-group">
+                <button type="button" id="draw-undo-stroke" class="btn btn-soft btn-sm">↩ Stroke</button>
+                <button type="button" id="draw-clear" class="btn btn-soft btn-sm">🗑️ Clear</button>
+                <button type="button" id="draw-save-btn" class="btn btn-primary btn-sm">♥ Save Drawing</button>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="draw-canvas" width="840" height="360"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="vault-gallery-header">
+          <h4>✨ Saved Creations Gallery</h4>
+          <div class="filter-bar compact">
+            <select id="vault-filter-type">
+              <option value="ALL">All Types</option>
+              <option value="TEXT">Texts Only</option>
+              <option value="IMAGE">Images Only</option>
+              <option value="DRAWING">Drawings Only</option>
+            </select>
+            <select id="vault-filter-task" class="task-link-select"></select>
+            <input type="search" id="vault-search" placeholder="Search saved creations..." />
+          </div>
+        </div>
+
+        <div id="vault-gallery" class="vault-grid"></div>
+      </section>
+
+      <!-- VIEW 5: FOCUS HEART TIMER -->
+      <section id="view-focus" class="view-section">
+        <div class="focus-layout">
+          <div class="panel focus-card">
+            <h3>💗 Heart Focus Timer</h3>
+            <p class="muted">Stay mindful on one task at a time. Completed timers save to MySQL!</p>
+
+            <div class="timer-presets">
+              <button class="preset-btn active" data-mins="25">25m Deep Focus</button>
+              <button class="preset-btn" data-mins="15">15m Quick Sprint</button>
+              <button class="preset-btn" data-mins="5">5m Pink Break</button>
+            </div>
+
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 220 220" class="timer-svg">
+                <circle cx="110" cy="110" r="96" class="ring-bg" />
+                <circle cx="110" cy="110" r="96" class="ring-fg" id="timer-ring-fg" />
+              </svg>
+              <div class="timer-center">
+                <div id="timer-display" class="timer-digits">25:00</div>
+                <div id="timer-status-lbl" class="timer-sub">Ready to bloom</div>
+              </div>
+            </div>
+
+            <label class="focus-task-picker">
+              <span>Focus on Task (Optional)</span>
+              <select id="focus-task-select" class="task-link-select"></select>
+            </label>
+
+            <div class="timer-controls">
+              <button id="timer-start-btn" class="btn btn-primary">▶ Start Focus</button>
+              <button id="timer-pause-btn" class="btn btn-soft">⏸ Pause</button>
+              <button id="timer-reset-btn" class="btn btn-outline">↺ Reset</button>
+              <button id="timer-complete-btn" class="btn btn-soft">♥ Log Session Now</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: UNDO HISTORY -->
+      <section id="view-undo" class="view-section">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h4>↩ Undo History Timeline (MySQL Backed)</h4>
+              <p class="muted">Every create, edit, status change, and deletion is safely snapshotted in MySQL.</p>
+            </div>
+            <div class="row-actions">
+              <button id="undo-latest-page-btn" class="btn btn-primary">↩ Undo Latest Action</button>
+              <button id="clear-undo-btn" class="btn btn-outline">Clear History</button>
+            </div>
+          </div>
+          <div id="undo-list" class="undo-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PROFILE & THEME -->
+      <section id="view-profile" class="view-section">
+        <div class="panel profile-panel">
+          <h4>🌸 Personalize Your Profile &amp; Pink Theme</h4>
+          <form id="profile-form" class="profile-form">
+            <label>
+              <span>Display Name</span>
+              <input type="text" id="prof-display-name" required />
+            </label>
+            <label>
+              <span>Daily Heart Goal (Tasks/Day)</span>
+              <input type="number" id="prof-daily-goal" min="1" max="30" required />
+            </label>
+            <label>
+              <span>Daily Affirmation Message</span>
+              <input type="text" id="prof-affirmation" required />
+            </label>
+            <label>
+              <span>Pink Palette Theme</span>
+              <select id="prof-theme">
+                <option value="rose-blush">Rose Blush (Classic Pink)</option>
+                <option value="strawberry-milk">Strawberry Milk (Soft Pastel)</option>
+                <option value="lavender-berry">Lavender Berry (Rosy Violet)</option>
+              </select>
+            </label>
+            <div>
+              <div class="avatar-picker-label">Identification Avatar Image</div>
+              <div class="avatar-picker" id="prof-avatar-picker">
+                <button type="button" class="avatar-option" data-avatar="heart-bunny">
+                  <img src="assets/avatar-heart-bunny.svg" alt="Heart Bunny" />
+                </button>
+                <button type="button" class="avatar-option" data-avatar="blossom-cat">
+                  <img src="assets/avatar-blossom-cat.svg" alt="Blossom Cat" />
+                </button>
+                <button type="button" class="avatar-option" data-avatar="sparkle-star">
+                  <img src="assets/avatar-sparkle-star.svg" alt="Sparkle Star" />
+                </button>
+                <button type="button" class="avatar-option" data-avatar="sweet-rose">
+                  <img src="assets/avatar-sweet-rose.svg" alt="Sweet Rose" />
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">♥ Save Profile Settings</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- TASK CREATE / EDIT MODAL -->
+  <div id="task-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="task-modal-title">♥ New Heart Task</h3>
+        <button type="button" class="icon-btn" id="close-task-modal">✕</button>
+      </div>
+      <form id="task-modal-form" class="modal-form">
+        <input type="hidden" id="modal-task-id" />
+        <label>
+          <span>Task Title</span>
+          <input type="text" id="modal-task-title" placeholder="What lovely thing will you accomplish?" required />
+        </label>
+        <label>
+          <span>Details / Notes</span>
+          <textarea id="modal-task-desc" rows="3" placeholder="Optional details..."></textarea>
+        </label>
+        <div class="form-row">
+          <label class="grow">
+            <span>Priority</span>
+            <select id="modal-task-priority">
+              <option value="HIGH">❤️ High Priority</option>
+              <option value="MEDIUM">💗 Medium Priority</option>
+              <option value="LOW">🩷 Low Priority</option>
+            </select>
+          </label>
+          <label class="grow">
+            <span>Status</span>
+            <select id="modal-task-status">
+              <option value="PENDING">Pending</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="grow">
+            <span>Category</span>
+            <select id="modal-task-category">
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Self-Care">Self-Care</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Creative">Creative</option>
+            </select>
+          </label>
+          <label class="grow">
+            <span>Due Date</span>
+            <input type="date" id="modal-task-due" />
+          </label>
+          <label class="grow">
+            <span>Heart Vibe</span>
+            <select id="modal-task-mood">
+              <option value="sparkle">💖 Sparkle</option>
+              <option value="cozy">🩷 Cozy</option>
+              <option value="bloom">🌸 Bloom</option>
+              <option value="sweet">🍓 Sweet</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="modal-task-pin" />
+          <span>📌 Pin this task to the top</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancel-task-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">♥ Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PREVIEW MODAL -->
+  <div id="lightbox-modal" class="modal-backdrop hidden">
+    <div class="modal-card lightbox-card">
+      <div class="modal-header">
+        <h3 id="lightbox-title">Creation Preview</h3>
+        <button type="button" class="icon-btn" id="close-lightbox">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="Saved Artwork" />
+        <p id="lightbox-caption"></p>
+      </div>
+      <div class="modal-actions">
+        <a id="lightbox-download" class="btn btn-primary" download="blossomheart-creation.png">⬇ Download</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
